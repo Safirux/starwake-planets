@@ -21,7 +21,7 @@ Esta carpeta explica el generador de planetas por etapas. Cada etapa es un docum
 | 12 | `etapas/12-marcos-y-varios-cuerpos.md` | `CoordinateFrames`, `SceneRebase`, `EntityFrameStream`, `SimulationRegions` |
 | 13 | `etapas/13-panel-de-pruebas.md` | `PlanetLab`, `PlanetSheet`, `LabUi`, `RouteTest`, `PlanetBuilder`, `PlanetsClient` |
 
-Lee tambien `01-instalacion.md`, `02-configuracion.md` y `03-arquitectura.md` antes de la etapa 1 si es tu primera vez.
+Lee tambien `01-instalacion.md`, `02-configuracion.md` y `03-arquitectura.md` antes de la etapa 1 si es tu primera vez. En `galeria.md` hay capturas reales de lo que genera el sistema.
 
 ## Donde vive cada cosa
 

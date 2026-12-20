@@ -18,6 +18,12 @@
   <img alt="Dependencies: none" src="https://img.shields.io/badge/dependencies-none-lightgrey.svg">
 </p>
 
+<p align="center">
+  <a href="https://discord.gg/nMMUrqnY57"><img alt="Discord: Safix Studios" src="https://img.shields.io/badge/Discord-Safix%20Studios-5865F2?logo=discord&logoColor=white"></a>
+  <a href="https://safix.lat"><img alt="Website: safix.lat" src="https://img.shields.io/badge/web-safix.lat-0ea5e9"></a>
+  <a href="https://starwake.lat"><img alt="Website: starwake.lat" src="https://img.shields.io/badge/web-starwake.lat-7c3aed"></a>
+</p>
+
 > **Espanol:** generador de planetas procedurales para Roblox. Una semilla en una tabla produce el planeta entero: relieve, clima, biomas, mar, mallas, niveles de detalle, superficie sincronizada, caminar y vista orbital. Sin dependencias externas. Documentacion completa por etapas en `docs/` (en espanol).
 
 ---
@@ -31,6 +37,25 @@ Most procedural terrain in Roblox is flat and limited to one map. Planet Generat
 - **Full stack:** height, climate, biomes, vertex colors, optional PBR materials, animated ocean, water swimming, a player motor that walks around a sphere, and an orbital view with distant bodies.
 - **Zero dependencies:** drop three folders into your place and it runs. No external modules, no services, no cloud.
 - **Configurable:** material folder, player attributes, tags and keys live in one `Config` module.
+
+## Showcase
+
+Real captures from the generator running in Roblox Studio. Every view below comes from the same system:
+one seed, one planet, streamed chunks and optional PBR materials.
+
+<p align="center">
+  <img src="docs/assets/showcase/collage.jpg" alt="Planet Generator showcase: orbital view, alpine peak, snow plains, green coast and misty highlands" width="100%">
+</p>
+
+| View | What it shows |
+|---|---|
+| Orbital view | The planet as a sphere from space: ridges, basins, coast and the curved horizon |
+| Alpine peak | Mountain relief with biome color by height and slope (grass low, gray rock high) |
+| Snow plains | Cold biome: smooth snow fields with crater rings and soft shading |
+| Green coast | Temperate terrain with grass, a lake or sea inlet and water color by depth |
+| Misty highlands | Large mountain range with haze and layered ridges in the distance |
+
+Full-size images and notes: [`docs/galeria.md`](docs/galeria.md).
 
 ## Features
 
@@ -142,6 +167,7 @@ See [`docs/02-configuracion.md`](docs/02-configuracion.md) for every field.
 | [`docs/01-instalacion.md`](docs/01-instalacion.md) | Rojo or manual install, first planet |
 | [`docs/02-configuracion.md`](docs/02-configuracion.md) | `Config`, materials, attributes, keys |
 | [`docs/03-arquitectura.md`](docs/03-arquitectura.md) | Layers, modules and data flow |
+| [`docs/galeria.md`](docs/galeria.md) | Screenshots gallery with captions (Spanish) |
 | [`docs/etapas/01-nucleo-matematico.md`](docs/etapas/01-nucleo-matematico.md) ... [`13-panel-de-pruebas.md`](docs/etapas/13-panel-de-pruebas.md) | One document per stage: purpose, files, flow, config, example, limits |
 
 Each stage document follows the same shape so you can read only what you need.
@@ -168,8 +194,16 @@ Planned or welcome contributions:
 
 Issues and pull requests are welcome. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) first. Small, focused changes with a clear reason are the easiest to merge. For security reports use [`SECURITY.md`](SECURITY.md).
 
+## Community and contact
+
+- **Discord (Safix Studios):** [discord.gg/nMMUrqnY57](https://discord.gg/nMMUrqnY57)
+- **Websites:** [safix.lat](https://safix.lat) (Safix Studios) and [starwake.lat](https://starwake.lat) (Starwake)
+- **Contact:** Discord `safirux`
+
+Questions, screenshots of your own planets and integration help are welcome on the Discord server.
+
 ## Credits and license
 
-Built by [Safirux](https://github.com/Safirux) (Safix Studios) from the procedural planet system of the Starwake project.
+Built by [Safirux](https://github.com/Safirux) ([Safix Studios](https://safix.lat)) from the procedural planet system of the [Starwake](https://starwake.lat) project.
 
 MIT License. See [`LICENSE`](LICENSE).
