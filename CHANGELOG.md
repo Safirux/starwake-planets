@@ -1,13 +1,15 @@
-# Registro de cambios / Changelog
+# Changelog
 
-Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
+## 0.2.0 - Version generalizada
 
-## [0.1.0] - 2026-12-20
+- Reorganizado el codigo bajo `PlanetGenerator` (antes `Starwake.Planets`).
+- Anadido el modulo `Config` para rutas de materiales, atributos, etiquetas y teclas.
+- Anadida la entrada de respaldo `WalkInput` para caminar sin un sistema de entrada externo.
+- Eliminados los modulos de atraque, rutas y transferencia entre naves (dependian de un sistema de vuelo externo).
+- Limpiado el panel de pruebas F6: sin botones de destino, ruta ni atraque.
+- Documentacion reescrita por etapas en `docs/`.
 
-### Añadido
+## 0.1.0 - Version inicial
 
-- Primera publicación del generador de planetas de Starwake (place «Planetas»):
-  - 28 módulos compartidos, 24 scripts de jugador (23 módulos y `PlanetsClient`) y 12 scripts de servidor (8 módulos y 4 Scripts), más la plantilla `Workers.ChunkWorkerTemplate`.
-  - Relieve, clima, biomas, materiales y mar (fase 4); contacto, caminata y nado (fase 5); servidor y autoridad superficial (fase 6); coordenadas y marcos (fase 7); atraque (fase 8); vista orbital y primer plano (fase 9); catálogo de varios cuerpos y rutas (fase 10a–10b.4c).
-  - Documentos técnicos 05 (generador de planetas) y 06 (arquitectura de referencia PLANEX).
-- Licencia MIT.
+- Exportacion de los scripts del generador de planetas del proyecto Starwake.
+- Documentos internos 05 y 06 (reemplazados en 0.2.0).

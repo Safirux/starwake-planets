@@ -1,0 +1,27 @@
+{
+  "name": "starwake-planets",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "PlanetGenerator": {
+        "$path": "src/ReplicatedStorage/PlanetGenerator"
+      }
+    },
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "PlanetGenerator": {
+        "$path": "src/ServerScriptService/PlanetGenerator"
+      }
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "PlanetGenerator": {
+          "$path": "src/StarterPlayer/StarterPlayerScripts/PlanetGenerator"
+        }
+      }
+    }
+  }
+}
