@@ -1,0 +1,15 @@
+# Roblox
+*.rbxl
+*.rbxlx
+*.rbxl.lock
+*.rbxlx.lock
+*.rbxm
+*.rbxmx
+*.rbxlx.lock
+
+# Editores y sistema
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
