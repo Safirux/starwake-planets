@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  format:
+    name: Check Luau format and syntax
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: StyLua check
+        uses: JohnnyMorganz/stylua-action@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          version: latest
+          args: --check src
+
+  docs:
+    name: Check documentation links
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify local links in README and docs
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, re, sys
+          roots = ["README.md", "CONTRIBUTING.md", "SECURITY.md", "CHANGELOG.md"]
+          for base, _dirs, files in os.walk("docs"):
+              for name in files:
+                  if name.endswith(".md"):
+                      roots.append(os.path.join(base, name))
+          bad = []
+          pattern = re.compile(r"\[[^\]]*\]\(([^)#:]+)")
+          for path in roots:
+              text = open(path, encoding="utf-8").read()
+              for match in pattern.finditer(text):
+                  target = match.group(1).strip()
+                  if not target or target.startswith("http"):
+                      continue
+                  resolved = os.path.normpath(os.path.join(os.path.dirname(path), target))
+                  if not os.path.exists(resolved):
+                      bad.append(f"{path}: {target}")
+          if bad:
+              print("\n".join(bad))
+              sys.exit(1)
+          print("All local links resolve.")
+          PY

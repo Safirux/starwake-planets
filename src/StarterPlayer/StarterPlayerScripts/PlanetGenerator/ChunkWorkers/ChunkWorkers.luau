@@ -32,27 +32,27 @@ type Params = PlanetDefinition.Params
 export type DoneCallback = (data: ChunkData?, problem: string?) -> ()
 
 export type Stats = {
-  workers: number, -- workers made
-  ready: number, -- workers that answered they are ready
-  inFlight: number, -- jobs sent and not answered yet
-  maxInFlight: number,
-  sent: number,
-  done: number,
-  failed: number, -- jobs that came back with an error
-  lost: number, -- jobs with no answer after JOB_TIMEOUT
-  lastProblem: string?,
+	workers: number, -- workers made
+	ready: number, -- workers that answered they are ready
+	inFlight: number, -- jobs sent and not answered yet
+	maxInFlight: number,
+	sent: number,
+	done: number,
+	failed: number, -- jobs that came back with an error
+	lost: number, -- jobs with no answer after JOB_TIMEOUT
+	lastProblem: string?,
 }
 
 type Worker = {
-  actor: Actor,
-  ready: boolean,
-  inHand: number,
+	actor: Actor,
+	ready: boolean,
+	inHand: number,
 }
 
 type Job = {
-  worker: Worker,
-  sentAt: number,
-  onDone: DoneCallback,
+	worker: Worker,
+	sentAt: number,
+	onDone: DoneCallback,
 }
 
 local ChunkWorkers = {}
@@ -75,162 +75,166 @@ local lastProblem: string? = nil
 local paramsByDefinition: { [Definition]: Params } = setmetatable({}, { __mode = "k" }) :: any
 
 local function finishJob(jobId: number): Job?
-  local job = jobs[jobId]
-  if job == nil then
-    return nil -- already counted as lost
-  end
-  jobs[jobId] = nil
-  job.worker.inHand -= 1
-  inFlight -= 1
-  return job
+	local job = jobs[jobId]
+	if job == nil then
+		return nil -- already counted as lost
+	end
+	jobs[jobId] = nil
+	job.worker.inHand -= 1
+	inFlight -= 1
+	return job
 end
 
 local function onResult(jobId: number, data: ChunkData?, problem: string?)
-  local job = finishJob(jobId)
-  if job == nil then
-    return
-  end
-  if data then
-    counters.done += 1
-  else
-    counters.failed += 1
-    lastProblem = problem or "no data"
-    warn("[Planets][ChunkWorkers] a worker could not compute a chunk: " .. tostring(lastProblem))
-  end
-  local ok, message = pcall(job.onDone, data, if data then nil else lastProblem)
-  if not ok then
-    warn("[Planets][ChunkWorkers] the receiver of a chunk failed: " .. tostring(message))
-  end
+	local job = finishJob(jobId)
+	if job == nil then
+		return
+	end
+	if data then
+		counters.done += 1
+	else
+		counters.failed += 1
+		lastProblem = problem or "no data"
+		warn("[Planets][ChunkWorkers] a worker could not compute a chunk: " .. tostring(lastProblem))
+	end
+	local ok, message = pcall(job.onDone, data, if data then nil else lastProblem)
+	if not ok then
+		warn("[Planets][ChunkWorkers] the receiver of a chunk failed: " .. tostring(message))
+	end
 end
 
 -- Jobs with no answer for too long are given up, so their chunks are computed on the main thread.
 local function sweepLost()
-  local now = os.clock()
-  for jobId, job in jobs do
-    if now - job.sentAt > JOB_TIMEOUT then
-      finishJob(jobId)
-      counters.lost += 1
-      lastProblem = "no answer"
-      local ok, message = pcall(job.onDone, nil, "no answer")
-      if not ok then
-        warn("[Planets][ChunkWorkers] the receiver of a chunk failed: " .. tostring(message))
-      end
-    end
-  end
+	local now = os.clock()
+	for jobId, job in jobs do
+		if now - job.sentAt > JOB_TIMEOUT then
+			finishJob(jobId)
+			counters.lost += 1
+			lastProblem = "no answer"
+			local ok, message = pcall(job.onDone, nil, "no answer")
+			if not ok then
+				warn("[Planets][ChunkWorkers] the receiver of a chunk failed: " .. tostring(message))
+			end
+		end
+	end
 end
 
 -- Makes the workers (once). They start in the background; isReady says when one can take jobs.
 function ChunkWorkers.start()
-  if started then
-    return
-  end
-  started = true
-  local template = script.Parent:WaitForChild("Workers"):WaitForChild("ChunkWorkerTemplate") :: Actor
-  local folder = Instance.new("Folder")
-  folder.Name = "RunningWorkers"
-  folder.Parent = script.Parent
-  for index = 1, ChunkWorkers.WORKER_COUNT do
-    local actor = template:Clone()
-    actor.Name = "ChunkWorker" .. index
-    local results = Instance.new("BindableEvent")
-    results.Name = "Results"
-    results.Parent = actor
-    local worker: Worker = { actor = actor, ready = false, inHand = 0 }
-    table.insert(workers, worker)
-    results.Event:Connect(onResult)
-    actor.Parent = folder
-    local workerScript = actor:FindFirstChild("ChunkWorker")
-    if workerScript and workerScript:IsA("LocalScript") then
-      workerScript.Enabled = true
-    else
-      warn("[Planets][ChunkWorkers] the worker template has no ChunkWorker script")
-    end
-    task.spawn(function()
-      local waitedFrom = os.clock()
-      while actor:GetAttribute("Ready") ~= true do
-        if os.clock() - waitedFrom > READY_TIMEOUT then
-          warn("[Planets][ChunkWorkers] worker " .. index .. " did not start; chunks are computed on the main thread")
-          return
-        end
-        task.wait(0.1)
-      end
-      worker.ready = true
-      readyCount += 1
-    end)
-  end
-  RunService.Heartbeat:Connect(function()
-    if inFlight > 0 then
-      sweepLost()
-    end
-  end)
+	if started then
+		return
+	end
+	started = true
+	local template = script.Parent:WaitForChild("Workers"):WaitForChild("ChunkWorkerTemplate") :: Actor
+	local folder = Instance.new("Folder")
+	folder.Name = "RunningWorkers"
+	folder.Parent = script.Parent
+	for index = 1, ChunkWorkers.WORKER_COUNT do
+		local actor = template:Clone()
+		actor.Name = "ChunkWorker" .. index
+		local results = Instance.new("BindableEvent")
+		results.Name = "Results"
+		results.Parent = actor
+		local worker: Worker = { actor = actor, ready = false, inHand = 0 }
+		table.insert(workers, worker)
+		results.Event:Connect(onResult)
+		actor.Parent = folder
+		local workerScript = actor:FindFirstChild("ChunkWorker")
+		if workerScript and workerScript:IsA("LocalScript") then
+			workerScript.Enabled = true
+		else
+			warn("[Planets][ChunkWorkers] the worker template has no ChunkWorker script")
+		end
+		task.spawn(function()
+			local waitedFrom = os.clock()
+			while actor:GetAttribute("Ready") ~= true do
+				if os.clock() - waitedFrom > READY_TIMEOUT then
+					warn(
+						"[Planets][ChunkWorkers] worker "
+							.. index
+							.. " did not start; chunks are computed on the main thread"
+					)
+					return
+				end
+				task.wait(0.1)
+			end
+			worker.ready = true
+			readyCount += 1
+		end)
+	end
+	RunService.Heartbeat:Connect(function()
+		if inFlight > 0 then
+			sweepLost()
+		end
+	end)
 end
 
 function ChunkWorkers.isReady(): boolean
-  return readyCount > 0
+	return readyCount > 0
 end
 
 -- Jobs that can be sent right now.
 function ChunkWorkers.room(): number
-  if readyCount == 0 then
-    return 0
-  end
-  return math.max(0, ChunkWorkers.MAX_IN_FLIGHT - inFlight)
+	if readyCount == 0 then
+		return 0
+	end
+	return math.max(0, ChunkWorkers.MAX_IN_FLIGHT - inFlight)
 end
 
 -- Sends one chunk to the ready worker with the fewest jobs in hand. onDone gets the data, or nil
 -- and the problem (computed nothing, or no answer). False when there is no room or no worker.
 function ChunkWorkers.compute(definition: Definition, address: Address, onDone: DoneCallback): boolean
-  if ChunkWorkers.room() <= 0 then
-    return false
-  end
-  local chosen: Worker? = nil
-  for _, worker in workers do
-    if worker.ready and (chosen == nil or worker.inHand < (chosen :: Worker).inHand) then
-      chosen = worker
-    end
-  end
-  if chosen == nil then
-    return false
-  end
-  local params = paramsByDefinition[definition]
-  if params == nil then
-    local made = PlanetDefinition.paramsOf(definition)
-    paramsByDefinition[definition] = made
-    params = made
-  end
-  nextJob += 1
-  local jobId = nextJob
-  jobs[jobId] = { worker = chosen, sentAt = os.clock(), onDone = onDone }
-  chosen.inHand += 1
-  inFlight += 1
-  counters.sent += 1
-  counters.maxInFlight = math.max(counters.maxInFlight, inFlight)
-  chosen.actor:SendMessage(
-    "Generate",
-    jobId,
-    definition.identity,
-    params,
-    definition.cellsPerChunk,
-    address.face,
-    address.level,
-    address.x,
-    address.y
-  )
-  return true
+	if ChunkWorkers.room() <= 0 then
+		return false
+	end
+	local chosen: Worker? = nil
+	for _, worker in workers do
+		if worker.ready and (chosen == nil or worker.inHand < (chosen :: Worker).inHand) then
+			chosen = worker
+		end
+	end
+	if chosen == nil then
+		return false
+	end
+	local params = paramsByDefinition[definition]
+	if params == nil then
+		local made = PlanetDefinition.paramsOf(definition)
+		paramsByDefinition[definition] = made
+		params = made
+	end
+	nextJob += 1
+	local jobId = nextJob
+	jobs[jobId] = { worker = chosen, sentAt = os.clock(), onDone = onDone }
+	chosen.inHand += 1
+	inFlight += 1
+	counters.sent += 1
+	counters.maxInFlight = math.max(counters.maxInFlight, inFlight)
+	chosen.actor:SendMessage(
+		"Generate",
+		jobId,
+		definition.identity,
+		params,
+		definition.cellsPerChunk,
+		address.face,
+		address.level,
+		address.x,
+		address.y
+	)
+	return true
 end
 
 function ChunkWorkers.stats(): Stats
-  return {
-    workers = #workers,
-    ready = readyCount,
-    inFlight = inFlight,
-    maxInFlight = counters.maxInFlight,
-    sent = counters.sent,
-    done = counters.done,
-    failed = counters.failed,
-    lost = counters.lost,
-    lastProblem = lastProblem,
-  }
+	return {
+		workers = #workers,
+		ready = readyCount,
+		inFlight = inFlight,
+		maxInFlight = counters.maxInFlight,
+		sent = counters.sent,
+		done = counters.done,
+		failed = counters.failed,
+		lost = counters.lost,
+		lastProblem = lastProblem,
+	}
 end
 
 return ChunkWorkers

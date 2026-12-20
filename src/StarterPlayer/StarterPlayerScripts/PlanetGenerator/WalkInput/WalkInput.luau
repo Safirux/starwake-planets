@@ -123,10 +123,18 @@ function WalkInput:move(): Vector2
 	end
 	local x = 0
 	local y = 0
-	if UserInputService:IsKeyDown(Config.Keys.Right) then x += 1 end
-	if UserInputService:IsKeyDown(Config.Keys.Left) then x -= 1 end
-	if UserInputService:IsKeyDown(Config.Keys.Forward) then y += 1 end
-	if UserInputService:IsKeyDown(Config.Keys.Back) then y -= 1 end
+	if UserInputService:IsKeyDown(Config.Keys.Right) then
+		x += 1
+	end
+	if UserInputService:IsKeyDown(Config.Keys.Left) then
+		x -= 1
+	end
+	if UserInputService:IsKeyDown(Config.Keys.Forward) then
+		y += 1
+	end
+	if UserInputService:IsKeyDown(Config.Keys.Back) then
+		y -= 1
+	end
 	local result = Vector2.new(x, y)
 	return if result.Magnitude > 1 then result.Unit else result
 end

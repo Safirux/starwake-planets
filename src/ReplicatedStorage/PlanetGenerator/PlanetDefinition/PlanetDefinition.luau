@@ -54,194 +54,200 @@ export type ClimateSettings = Climate.Settings
 export type BiomeSettings = Biomes.Settings
 
 export type Definition = {
-  generatorVersion: number,
-  seed: number,
-  radius: number,
-  -- centre in world studs, kept as plain numbers (a Vector3 only holds 32-bit values)
-  centerX: number,
-  centerY: number,
-  centerZ: number,
-  chunkLevel: number,
-  cellsPerChunk: number,
-  relief: ReliefSettings,
-  -- studs: the ground never goes further than this above or below the base radius (sea level)
-  reliefHeight: number,
-  layers: Relief.Layers,
-  seaThreshold: number, -- continent value at the coast (the same as thresholds.sea)
-  seaMeasured: number, -- share of the calibration directions below sea level (0 to 1)
-  thresholds: Relief.Thresholds, -- coast and zone thresholds measured when the record is made
-  climate: ClimateSettings,
-  climateLayers: Climate.Layers,
-  humidityMeasured: number?, -- land's mean humidity over the calibration directions (nil: no land)
-  biomes: BiomeSettings,
-  biomeLayers: Biomes.Layers,
-  biomeShares: { number }, -- share of the land of each biome (Biomes.LIST order; all 0 with no land)
-  materials: Materials.Settings,
-  materialLayers: Materials.Layers, -- the seed's picks and the patch noise
-  sea: Sea.Settings,
- world: {preset:string,atmosphere:boolean,flora:boolean}, -- phase 4e.2 metadata; renderers come later
-  identity: string, -- version, seed, radius, relief, climate, biome and material settings: same text, same planet
+	generatorVersion: number,
+	seed: number,
+	radius: number,
+	-- centre in world studs, kept as plain numbers (a Vector3 only holds 32-bit values)
+	centerX: number,
+	centerY: number,
+	centerZ: number,
+	chunkLevel: number,
+	cellsPerChunk: number,
+	relief: ReliefSettings,
+	-- studs: the ground never goes further than this above or below the base radius (sea level)
+	reliefHeight: number,
+	layers: Relief.Layers,
+	seaThreshold: number, -- continent value at the coast (the same as thresholds.sea)
+	seaMeasured: number, -- share of the calibration directions below sea level (0 to 1)
+	thresholds: Relief.Thresholds, -- coast and zone thresholds measured when the record is made
+	climate: ClimateSettings,
+	climateLayers: Climate.Layers,
+	humidityMeasured: number?, -- land's mean humidity over the calibration directions (nil: no land)
+	biomes: BiomeSettings,
+	biomeLayers: Biomes.Layers,
+	biomeShares: { number }, -- share of the land of each biome (Biomes.LIST order; all 0 with no land)
+	materials: Materials.Settings,
+	materialLayers: Materials.Layers, -- the seed's picks and the patch noise
+	sea: Sea.Settings,
+	world: { preset: string, atmosphere: boolean, flora: boolean }, -- phase 4e.2 metadata; renderers come later
+	identity: string, -- version, seed, radius, relief, climate, biome and material settings: same text, same planet
 }
 
 export type Params = {
-  seed: number,
-  radius: number,
-  chunkLevel: number?,
-  cellsPerChunk: number?,
-  -- relief settings by key (Relief.SETTINGS); missing ones take their defaults
-  relief: { [string]: number }?,
-  -- climate settings by key (Climate.SETTINGS); missing ones take their defaults
-  climate: { [string]: number }?,
-  -- biome settings by key (Biomes.SETTINGS); missing ones take their defaults
-  biomes: { [string]: number }?,
-  -- material settings (Materials.toValues: numbers and lists); missing ones take their defaults
-  materials: { [string]: any }?,
-  sea: { [string]: number }?,
- world: {preset:string,atmosphere:boolean,flora:boolean}?,
+	seed: number,
+	radius: number,
+	chunkLevel: number?,
+	cellsPerChunk: number?,
+	-- relief settings by key (Relief.SETTINGS); missing ones take their defaults
+	relief: { [string]: number }?,
+	-- climate settings by key (Climate.SETTINGS); missing ones take their defaults
+	climate: { [string]: number }?,
+	-- biome settings by key (Biomes.SETTINGS); missing ones take their defaults
+	biomes: { [string]: number }?,
+	-- material settings (Materials.toValues: numbers and lists); missing ones take their defaults
+	materials: { [string]: any }?,
+	sea: { [string]: number }?,
+	world: { preset: string, atmosphere: boolean, flora: boolean }?,
 }
 
 -- Share of the land each biome takes, from the land directions the climate measured.
 local function measureBiomes(
-  climate: Climate.Settings,
-  climateLayers: Climate.Layers,
-  biomes: Biomes.Settings,
-  biomeLayers: Biomes.Layers,
-  land: { number }
+	climate: Climate.Settings,
+	climateLayers: Climate.Layers,
+	biomes: Biomes.Settings,
+	biomeLayers: Biomes.Layers,
+	land: { number }
 ): { number }
-  local shares: { number } = table.create(#Biomes.LIST, 0)
-  local weights: { number } = table.create(#Biomes.LIST, 0)
-  local count = #land // 5
-  for i = 0, count - 1 do
-    local base = i * 5
-    local dx, dy, dz = land[base + 1], land[base + 2], land[base + 3]
-    local temperature, humidity = Climate.at(climateLayers, climate, dx, dy, dz, land[base + 4], land[base + 5])
-    Biomes.weights(biomeLayers, biomes, temperature, humidity, dx, dy, dz, weights)
-    for id, weight in weights do
-      shares[id] += weight
-    end
-  end
-  if count > 0 then
-    for id = 1, #shares do
-      shares[id] /= count
-    end
-  end
-  return table.freeze(shares)
+	local shares: { number } = table.create(#Biomes.LIST, 0)
+	local weights: { number } = table.create(#Biomes.LIST, 0)
+	local count = #land // 5
+	for i = 0, count - 1 do
+		local base = i * 5
+		local dx, dy, dz = land[base + 1], land[base + 2], land[base + 3]
+		local temperature, humidity = Climate.at(climateLayers, climate, dx, dy, dz, land[base + 4], land[base + 5])
+		Biomes.weights(biomeLayers, biomes, temperature, humidity, dx, dy, dz, weights)
+		for id, weight in weights do
+			shares[id] += weight
+		end
+	end
+	if count > 0 then
+		for id = 1, #shares do
+			shares[id] /= count
+		end
+	end
+	return table.freeze(shares)
 end
 
 function PlanetDefinition.new(params: Params): Definition
-  local seed, radius = params.seed, params.radius
-  assert(Seeds.isValid(seed), "PlanetDefinition: seed must be a whole number from 0 to 4294967295")
-  assert(
-    radius >= PlanetDefinition.MIN_RADIUS and radius <= PlanetDefinition.MAX_RADIUS,
-    "PlanetDefinition: radius out of range"
-  )
-  local level = params.chunkLevel or PlanetDefinition.DEFAULT_CHUNK_LEVEL
-  local cells = params.cellsPerChunk or PlanetDefinition.DEFAULT_CELLS_PER_CHUNK
-  assert(math.floor(level) == level and level >= 0 and level <= 8, "PlanetDefinition: chunk level from 0 to 8")
-  assert(math.floor(cells) == cells and cells >= 2 and cells <= 64 and cells % 2 == 0, "PlanetDefinition: even cell count from 2 to 64")
+	local seed, radius = params.seed, params.radius
+	assert(Seeds.isValid(seed), "PlanetDefinition: seed must be a whole number from 0 to 4294967295")
+	assert(
+		radius >= PlanetDefinition.MIN_RADIUS and radius <= PlanetDefinition.MAX_RADIUS,
+		"PlanetDefinition: radius out of range"
+	)
+	local level = params.chunkLevel or PlanetDefinition.DEFAULT_CHUNK_LEVEL
+	local cells = params.cellsPerChunk or PlanetDefinition.DEFAULT_CELLS_PER_CHUNK
+	assert(math.floor(level) == level and level >= 0 and level <= 8, "PlanetDefinition: chunk level from 0 to 8")
+	assert(
+		math.floor(cells) == cells and cells >= 2 and cells <= 64 and cells % 2 == 0,
+		"PlanetDefinition: even cell count from 2 to 64"
+	)
 
-  local relief = Relief.sanitize(params.relief)
-  local layers = Relief.buildLayers(seed, relief, radius)
-  local thresholds, measured = Relief.calibrate(layers, relief)
-  local climate = Climate.sanitize(params.climate)
-  local climateLayers, humidityMeasured, land = Climate.build(seed, climate, relief, layers, thresholds)
-  local biomes = Biomes.sanitize(params.biomes)
-  local biomeLayers = Biomes.build(seed, biomes, radius)
-  local materials = Materials.sanitize(params.materials)
-  local sea = Sea.sanitize(params.sea)
- local requested=params.world
- local world=table.freeze({
-  preset=if requested then requested.preset else "custom",
-  atmosphere=if requested then requested.atmosphere else true,
-  flora=if requested then requested.flora else true,
- })
-  local definition: Definition = {
-    generatorVersion = PlanetDefinition.GENERATOR_VERSION,
-    seed = seed,
-    radius = radius,
-    centerX = 0,
-    centerY = -(radius + PlanetDefinition.SURFACE_GAP),
-    centerZ = 0,
-    chunkLevel = level,
-    cellsPerChunk = cells,
-    relief = relief,
-    reliefHeight = radius * relief.reliefPercent / 100,
-    layers = layers,
-    seaThreshold = thresholds.sea,
-    seaMeasured = measured,
-    thresholds = thresholds,
-    climate = climate,
-    climateLayers = climateLayers,
-    humidityMeasured = humidityMeasured,
-    biomes = biomes,
-    biomeLayers = biomeLayers,
-    biomeShares = measureBiomes(climate, climateLayers, biomes, biomeLayers, land),
-    materials = materials,
-    materialLayers = Materials.build(seed, materials, radius),
-    sea = sea,
-  world=world,
-    identity = string.format(
-      "%d:%d:%s:%s:%s:%s:%s:%s:%s:%s:%s",
-      PlanetDefinition.GENERATOR_VERSION,
-      seed,
-      tostring(radius),
-      Relief.key(relief),
-      Climate.key(climate),
-      Biomes.key(biomes),
-      Materials.key(materials),
-      Sea.key(sea),
-   world.preset,
-   tostring(world.atmosphere),
-   tostring(world.flora)
-    ),
-  }
-  return table.freeze(definition)
+	local relief = Relief.sanitize(params.relief)
+	local layers = Relief.buildLayers(seed, relief, radius)
+	local thresholds, measured = Relief.calibrate(layers, relief)
+	local climate = Climate.sanitize(params.climate)
+	local climateLayers, humidityMeasured, land = Climate.build(seed, climate, relief, layers, thresholds)
+	local biomes = Biomes.sanitize(params.biomes)
+	local biomeLayers = Biomes.build(seed, biomes, radius)
+	local materials = Materials.sanitize(params.materials)
+	local sea = Sea.sanitize(params.sea)
+	local requested = params.world
+	local world = table.freeze({
+		preset = if requested then requested.preset else "custom",
+		atmosphere = if requested then requested.atmosphere else true,
+		flora = if requested then requested.flora else true,
+	})
+	local definition: Definition = {
+		generatorVersion = PlanetDefinition.GENERATOR_VERSION,
+		seed = seed,
+		radius = radius,
+		centerX = 0,
+		centerY = -(radius + PlanetDefinition.SURFACE_GAP),
+		centerZ = 0,
+		chunkLevel = level,
+		cellsPerChunk = cells,
+		relief = relief,
+		reliefHeight = radius * relief.reliefPercent / 100,
+		layers = layers,
+		seaThreshold = thresholds.sea,
+		seaMeasured = measured,
+		thresholds = thresholds,
+		climate = climate,
+		climateLayers = climateLayers,
+		humidityMeasured = humidityMeasured,
+		biomes = biomes,
+		biomeLayers = biomeLayers,
+		biomeShares = measureBiomes(climate, climateLayers, biomes, biomeLayers, land),
+		materials = materials,
+		materialLayers = Materials.build(seed, materials, radius),
+		sea = sea,
+		world = world,
+		identity = string.format(
+			"%d:%d:%s:%s:%s:%s:%s:%s:%s:%s:%s",
+			PlanetDefinition.GENERATOR_VERSION,
+			seed,
+			tostring(radius),
+			Relief.key(relief),
+			Climate.key(climate),
+			Biomes.key(biomes),
+			Materials.key(materials),
+			Sea.key(sea),
+			world.preset,
+			tostring(world.atmosphere),
+			tostring(world.flora)
+		),
+	}
+	return table.freeze(definition)
 end
 
 -- The inputs that make this same planet again (with its detail grid).
 function PlanetDefinition.paramsOf(definition: Definition): Params
-  return {
-    seed = definition.seed,
-    radius = definition.radius,
-    chunkLevel = definition.chunkLevel,
-    cellsPerChunk = definition.cellsPerChunk,
-    relief = Relief.toValues(definition.relief),
-    climate = Climate.toValues(definition.climate),
-    biomes = Biomes.toValues(definition.biomes),
-    materials = Materials.toValues(definition.materials),
-    sea = table.clone(definition.sea),
-  world=table.clone(definition.world),
-  }
+	return {
+		seed = definition.seed,
+		radius = definition.radius,
+		chunkLevel = definition.chunkLevel,
+		cellsPerChunk = definition.cellsPerChunk,
+		relief = Relief.toValues(definition.relief),
+		climate = Climate.toValues(definition.climate),
+		biomes = Biomes.toValues(definition.biomes),
+		materials = Materials.toValues(definition.materials),
+		sea = table.clone(definition.sea),
+		world = table.clone(definition.world),
+	}
 end
 
 -- The same planet drawn with another number of cells per chunk (Phase 3: far chunks use fewer).
 -- Shares everything else, so the surface is exactly the same.
 function PlanetDefinition.withCells(definition: Definition, cells: number): Definition
-  if definition.cellsPerChunk == cells then
-    return definition
-  end
-  assert(math.floor(cells) == cells and cells >= 2 and cells <= 64 and cells % 2 == 0, "PlanetDefinition: even cell count from 2 to 64")
-  local copy = table.clone(definition)
-  copy.cellsPerChunk = cells
-  return table.freeze(copy)
+	if definition.cellsPerChunk == cells then
+		return definition
+	end
+	assert(
+		math.floor(cells) == cells and cells >= 2 and cells <= 64 and cells % 2 == 0,
+		"PlanetDefinition: even cell count from 2 to 64"
+	)
+	local copy = table.clone(definition)
+	copy.cellsPerChunk = cells
+	return table.freeze(copy)
 end
 
 -- Same planet (version, seed, radius, relief, climate and biomes), whatever the detail grid.
 function PlanetDefinition.samePlanet(a: Definition, b: Definition): boolean
-  return a.identity == b.identity
+	return a.identity == b.identity
 end
 
 function PlanetDefinition.chunksPerSide(definition: Definition): number
-  return bit32.lshift(1, definition.chunkLevel)
+	return bit32.lshift(1, definition.chunkLevel)
 end
 
 function PlanetDefinition.chunkCount(definition: Definition): number
-  local side = PlanetDefinition.chunksPerSide(definition)
-  return 6 * side * side
+	local side = PlanetDefinition.chunksPerSide(definition)
+	return 6 * side * side
 end
 
 function PlanetDefinition.triangleCount(definition: Definition): number
-  return PlanetDefinition.chunkCount(definition) * definition.cellsPerChunk * definition.cellsPerChunk * 2
+	return PlanetDefinition.chunkCount(definition) * definition.cellsPerChunk * definition.cellsPerChunk * 2
 end
 
 return table.freeze(PlanetDefinition)

@@ -32,7 +32,7 @@ local RECORD_LIMIT = 4 -- planet records kept (different planets or relief setti
 
 local actor = script:GetActor()
 if actor == nil then
-  error("ChunkWorker must run inside an Actor")
+	error("ChunkWorker must run inside an Actor")
 end
 local results = actor:WaitForChild("Results") :: BindableEvent
 
@@ -40,39 +40,48 @@ local records: { [string]: Definition } = {}
 local recordOrder: { string } = {}
 
 local function recordFor(identity: string, params: Params): Definition
-  local record = records[identity]
-  if record then
-    return record
-  end
-  local made = PlanetDefinition.new(params)
-  if made.identity ~= identity then
-    error("planet record does not match its identity (" .. made.identity .. ")")
-  end
-  records[identity] = made
-  table.insert(recordOrder, identity)
-  if #recordOrder > RECORD_LIMIT then
-    local oldest = table.remove(recordOrder, 1)
-    if oldest then
-      records[oldest] = nil
-    end
-  end
-  return made
+	local record = records[identity]
+	if record then
+		return record
+	end
+	local made = PlanetDefinition.new(params)
+	if made.identity ~= identity then
+		error("planet record does not match its identity (" .. made.identity .. ")")
+	end
+	records[identity] = made
+	table.insert(recordOrder, identity)
+	if #recordOrder > RECORD_LIMIT then
+		local oldest = table.remove(recordOrder, 1)
+		if oldest then
+			records[oldest] = nil
+		end
+	end
+	return made
 end
 
 actor:BindToMessageParallel(
-  "Generate",
-  function(jobId: number, identity: string, params: Params, cells: number, face: number, level: number, x: number, y: number)
-    local ok, result = pcall(function()
-      local definition = PlanetDefinition.withCells(recordFor(identity, params), cells)
-      return ChunkGenerator.generate(definition, ChunkAddress.new(face, level, x, y))
-    end)
-    task.synchronize()
-    if ok then
-      results:Fire(jobId, result, nil)
-    else
-      results:Fire(jobId, nil, tostring(result))
-    end
-  end
+	"Generate",
+	function(
+		jobId: number,
+		identity: string,
+		params: Params,
+		cells: number,
+		face: number,
+		level: number,
+		x: number,
+		y: number
+	)
+		local ok, result = pcall(function()
+			local definition = PlanetDefinition.withCells(recordFor(identity, params), cells)
+			return ChunkGenerator.generate(definition, ChunkAddress.new(face, level, x, y))
+		end)
+		task.synchronize()
+		if ok then
+			results:Fire(jobId, result, nil)
+		else
+			results:Fire(jobId, nil, tostring(result))
+		end
+	end
 )
 
 actor:SetAttribute("Ready", true)

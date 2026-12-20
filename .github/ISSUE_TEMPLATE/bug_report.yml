@@ -1,0 +1,41 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Describe the bug and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Install the generator...
+        2. Press F6...
+        3. Press Generar...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Generator version or commit
+      placeholder: 0.2.0
+  - type: input
+    id: studio
+    attributes:
+      label: Roblox Studio version
+      placeholder: Version ...
+  - type: textarea
+    id: output
+    attributes:
+      label: Output window errors
+      render: text
+  - type: textarea
+    id: context
+    attributes:
+      label: Extra context
+      description: Planet seed or sheet, place settings, custom Config, screenshots or video links.
