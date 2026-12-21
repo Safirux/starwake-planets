@@ -168,6 +168,7 @@ See [`docs/02-configuracion.md`](docs/02-configuracion.md) for every field.
 | [`docs/02-configuracion.md`](docs/02-configuracion.md) | `Config`, materials, attributes, keys |
 | [`docs/03-arquitectura.md`](docs/03-arquitectura.md) | Layers, modules and data flow |
 | [`docs/galeria.md`](docs/galeria.md) | Screenshots gallery with captions (Spanish) |
+| [`docs/testing.md`](docs/testing.md) | How to run and extend the tests (Studio-based) |
 | [`docs/etapas/01-nucleo-matematico.md`](docs/etapas/01-nucleo-matematico.md) ... [`13-panel-de-pruebas.md`](docs/etapas/13-panel-de-pruebas.md) | One document per stage: purpose, files, flow, config, example, limits |
 
 Each stage document follows the same shape so you can read only what you need.
