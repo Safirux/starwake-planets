@@ -323,7 +323,7 @@ P0 (before anything else):
 P1:
 
 4. English documentation set (getting started, architecture, configuration, generation, LOD, streaming, multiplayer, performance, testing, limitations, troubleshooting, contributing).
-5. `docs/testing.md` and an explicit statement of which tests require Roblox Studio.
+5. `docs/testing.md` (created in Phase 1) and an explicit statement of which tests require Roblox Studio.
 6. `docs/performance.md` with methodology and the historical measurements clearly labeled.
 7. Architecture Decision Records for cube-sphere, deterministic generation, chunk representation, quadtree LOD, actor processing, client reconstruction, server-authoritative configuration, memory management, streaming.
 8. Independent example projects (basic planet, environments, streaming, orbital, multiplayer) built only on public modules.
@@ -342,7 +342,7 @@ P2:
 Create (in the repo):
 
 - `docs/project-audit.md` (this file)
-- `docs/testing.md`
+- `docs/testing.md` (created in Phase 1)
 - `docs/performance.md`
 - `docs/limitations.md`
 - `benchmarks/README.md` and benchmark scripts
